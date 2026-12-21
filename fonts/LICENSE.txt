@@ -1,0 +1,4 @@
+Funnel Display and Funnel Sans
+Copyright 2023 The Funnel Project Authors (https://github.com/Dicotype/Funnel)
+Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+Files from Google Fonts via Fontsource (latin subset).

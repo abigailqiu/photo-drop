@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>the dump</title>
+<meta name="description" content="Everyone's pics from tonight, in one place. Add yours.">
+<meta name="theme-color" content="#25203f">
+<script>
+  // ------------------------------------------------------------------
+  // Edit these three lines for each event.
+  // ------------------------------------------------------------------
+  window.PHOTO_DROP = {
+    scriptUrl: 'https://script.google.com/macros/s/AKfycbxNgRvwBDR9-xH5t5EbQHxIxGktX1rMKRHT_2q3skcF9aFt3AtYeE3vylxB00u3-uQOmQ/exec',
+    eventName: 'winter break house party',
+    host: 'Abigail'
+  };
+</script>
+<style>
+  @font-face { font-family: 'Funnel Display'; font-weight: 700; font-display: swap; src: url(fonts/funnel-display-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Funnel Display'; font-weight: 800; font-display: swap; src: url(fonts/funnel-display-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Funnel Sans'; font-weight: 400; font-display: swap; src: url(fonts/funnel-sans-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Funnel Sans'; font-weight: 500; font-display: swap; src: url(fonts/funnel-sans-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Funnel Sans'; font-weight: 600; font-display: swap; src: url(fonts/funnel-sans-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Funnel Sans'; font-weight: 700; font-display: swap; src: url(fonts/funnel-sans-latin-700-normal.woff2) format('woff2'); }
+  :root {
+    --dusk: #25203f;        /* ground: Arizona winter dusk */
+    --dusk-up: #302a52;     /* empty tiles, raised surfaces */
+    --seam: #1b1731;        /* the 2px seams between photos */
+    --flash: #fbf8ff;       /* text */
+    --lilac: #bdb6e8;       /* secondary text, tinted from the ground */
+    --porch: #ffd46a;       /* the one action, and your own photos */
+    --porch-down: #f3c24c;
+    --miss: #ffa08f;        /* a photo that didn't send */
+    --display: 'Funnel Display', ui-rounded, system-ui, sans-serif;
+    --ui: 'Funnel Sans', system-ui, sans-serif;
+    --cols: 3;
+    --gap: 2px;
+    --wide: 1040px;
+    --dock-h: 176px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: #4b4479 transparent; }
+  ::selection { background: var(--porch); color: var(--dusk); }
+  body {
+    margin: 0;
+    background: var(--dusk);
+    color: var(--flash);
+    font: 400 16px/1.45 var(--ui);
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--porch);
+  }
+  a { color: var(--flash); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--porch); outline-offset: 3px; }
+
+  /* ---------- caption ---------- */
+  .caption {
+    max-width: var(--wide);
+    margin: 0 auto;
+    padding: max(24px, env(safe-area-inset-top)) 20px 18px;
+  }
+  .caption h1 {
+    margin: 0;
+    font: 800 clamp(34px, 10.4vw, 96px)/.92 var(--display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    text-transform: lowercase;
+  }
+  .tally {
+    margin: 12px 0 0;
+    font-weight: 600;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.45em;
+  }
+  .tally:empty { display: none; }
+  .demo-note { margin: 6px 0 0; font-size: 14px; color: var(--lilac); }
+
+  /* ---------- the dump ---------- */
+  .dump-wrap { container-type: inline-size; }
+  .dump {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    grid-auto-flow: dense;
+    gap: var(--gap);
+    background: var(--seam);
+    border-block: var(--gap) solid var(--seam);
+  }
+  .dump li {
+    position: relative;
+    overflow: hidden;
+    background: var(--dusk-up);
+  }
+  .dump .s22 { grid-column: span 2; grid-row: span 2; }
+  .dump .s12 { grid-row: span 2; }
+  .dump .s21 { grid-column: span 2; }
+  .dump img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter .5s var(--ease);
+  }
+  /* your own photos carry a porch-light edge */
+  .dump .mine::after {
+    content: '';
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 0 3px var(--porch);
+    pointer-events: none;
+  }
+  .dump .sending img { filter: brightness(.45) saturate(.6); }
+  .dump .failed img { filter: brightness(.3) grayscale(1); }
+  .dump .failed::after { box-shadow: inset 0 0 0 3px var(--miss); }
+  .tag {
+    position: absolute; left: 8px; bottom: 8px; right: 8px;
+    font: 600 14px/1.2 var(--ui);
+    color: var(--flash);
+    text-shadow: 0 1px 8px rgba(20, 16, 40, .8);
+  }
+  .failed .tag { color: var(--miss); }
+  .dump button.retry {
+    all: unset;
+    position: absolute; inset: 0;
+    cursor: pointer;
+  }
+  .dump button.retry:focus-visible { outline: 3px solid var(--porch); outline-offset: -6px; }
+  .dump .noimg { display: grid; place-items: center; color: var(--lilac); font-size: 14px; }
+
+  /* empty dump: the shape of what's coming */
+  .dump .ghost { background: var(--dusk-up); }
+  .dump .ghost.first {
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    font: 700 clamp(20px, 6vw, 28px)/1.05 var(--display);
+    letter-spacing: -0.02em;
+    color: var(--lilac);
+  }
+
+  /* ---------- fine print ---------- */
+  .fine {
+    max-width: var(--wide);
+    margin: 0 auto;
+    padding: 24px 20px calc(var(--dock-h) + 32px + env(safe-area-inset-bottom));
+    font-size: 14px;
+    color: var(--lilac);
+  }
+  .fine p { margin: 0 0 8px; max-width: 58ch; }
+
+  /* ---------- dock ---------- */
+  .dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 5;
+    padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+    background: var(--dusk);
+    border-top: var(--gap) solid var(--seam);
+  }
+  .dock-inner { max-width: 520px; margin: 0 auto; }
+  .status {
+    margin: 0 4px 10px;
+    font-size: 15px;
+    font-weight: 500;
+    min-height: 0;
+  }
+  .status:empty { display: none; }
+  .status.bad { color: var(--miss); }
+  .add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--porch);
+    color: var(--dusk);
+    font: 700 19px var(--ui);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .2s var(--ease), transform .15s var(--ease);
+  }
+  .add:hover { background: var(--porch-down); }
+  .add:active { transform: scale(.985); }
+  .add:disabled { background: var(--dusk-up); color: var(--lilac); cursor: not-allowed; transform: none; }
+  .add svg { flex: none; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .as {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 12px 4px 0;
+    font-size: 15px;
+    color: var(--lilac);
+  }
+  .as input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0 4px;
+    border: 0;
+    border-bottom: 1px solid #5a5288;
+    border-radius: 0;
+    background: transparent;
+    color: var(--flash);
+    font: 600 16px var(--ui);
+    outline: none;
+  }
+  .as input::placeholder { color: #9189c4; font-weight: 500; }
+  .as input:focus-visible { border-bottom-color: var(--porch); }
+  .consent { margin: 10px 4px 0; font-size: 13px; line-height: 1.35; color: var(--lilac); }
+
+  /* ---------- poster: index.html?poster ---------- */
+  .poster { display: none; }
+  body.is-poster > :not(.poster):not(script) { display: none; }
+  body.is-poster .poster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px;
+    align-content: center;
+    min-height: 100vh; min-height: 100dvh;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .poster h2 {
+    margin: 0;
+    font: 800 clamp(48px, 8vw, 96px)/.9 var(--display);
+    letter-spacing: -0.035em;
+    text-transform: lowercase;
+    max-width: 8ch;
+  }
+  .poster p { text-transform: lowercase; margin: 18px 0 0; font-size: clamp(17px, 2vw, 22px); color: var(--lilac); }
+  .qr { background: #fff; padding: 20px; border-radius: 16px; width: min(40vw, 420px); }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .poster .url { margin-top: 12px; font-size: 15px; color: var(--lilac); word-break: break-all; }
+  @media (max-width: 720px) {
+    body.is-poster .poster { grid-template-columns: 1fr; align-content: center; }
+    .qr { width: min(82vw, 420px); }
+  }
+
+  @media (min-width: 640px) { :root { --cols: 4; } }
+  @media (min-width: 960px) {
+    :root { --cols: 6; --dock-h: 150px; }
+    .caption {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      column-gap: 48px;
+      grid-template-rows: 1fr auto auto;
+      align-items: end;
+      padding-top: 64px; padding-bottom: 36px;
+    }
+    .caption h1 { grid-row: 1 / 4; font-size: clamp(72px, 6.6vw, 96px); }
+    .caption .tally { grid-row: 2; margin-top: 0; }
+    .caption .demo-note { grid-row: 3; }
+
+    .dock { padding: 16px 32px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dump img, .add { transition: none; }
+  }
+  @media print {
+    :root { --flash: #000; --lilac: #333; }
+    body { background: #fff; color: #000; }
+    .dock { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="caption">
+  <h1 id="event"></h1>
+  <p class="tally" id="tally" aria-live="polite"></p>
+  <p class="demo-note" id="demoNote" hidden>Demo. The photos are made up and nothing uploads.</p>
+</header>
+
+<div class="dump-wrap"><ul class="dump" id="dump" aria-label="Photos from tonight"></ul></div>
+<div class="dock">
+  <div class="dock-inner">
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <button class="add" id="add" type="button">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5v13M2.5 9h13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span id="addLabel">Add to the dump</span>
+    </button>
+    <input type="file" id="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+    <label class="as" for="name">posting as <input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="add your name (optional)"></label>
+  </div>
+</div>
+
+<section class="poster" aria-label="Scan to add your photos">
+  <div>
+    <h2>add your pics to the dump</h2>
+    <p id="posterEvent"></p>
+  </div>
+  <div>
+    <div class="qr" id="qr" role="img" aria-label="QR code that opens the photo page"></div>
+    <div class="url" id="posterUrl"></div>
+  </div>
+</section>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+(() => {
+  const cfg = window.PHOTO_DROP;
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.has('demo');
+  const connected = DEMO || /^https:\/\/script\.google\.com\//.test(cfg.scriptUrl);
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  $('event').textContent = cfg.eventName;
+  document.querySelectorAll('.host').forEach(el => { el.textContent = cfg.host; });
+  document.title = cfg.eventName;
+
+  // ---------- poster ----------
+  if (params.has('poster')) {
+    document.body.classList.add('is-poster');
+    const url = location.origin + location.pathname;
+    $('posterEvent').textContent = cfg.eventName;
+    $('posterUrl').textContent = url.replace(/^https?:\/\//, '');
+    if (window.qrcode) {
+      const q = qrcode(0, 'M');
+      q.addData(url); q.make();
+      $('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    }
+    return;
+  }
+
+  // ---------- identity on this phone ----------
+  let device = store.get('pd-device', null);
+  if (!device) { device = Math.random().toString(36).slice(2, 10); store.set('pd-device', device); }
+  const nameInput = $('name');
+  nameInput.value = store.get('pd-name', '');
+  nameInput.addEventListener('input', () => store.set('pd-name', nameInput.value.trim()));
+  const sentKeys = new Set(store.get('pd-sent', []));
+  const myIds = new Set(store.get('pd-mine', []));
+  const keyOf = f => [f.name, f.size, f.lastModified].join('|');
+
+  // ---------- state ----------
+  // feed: photos everyone has sent, newest first, from the server
+  // local: photos picked on this phone in this visit
+  let feed = [];
+  const local = [];
+  let count = null, people = 0, uid = 0;
+  const nodes = new Map();
+
+  // ---------- tally ----------
+  function showTally() {
+    if (count === null) return;
+    $('tally').textContent = count === 0 ? ''
+      : count + (count === 1 ? ' pic' : ' pics') + ' from tonight so far' + (people > 1 ? ', from ' + people + ' people' : '') + '. add yours.';
+  }
+
+  // ---------- layout ----------
+  function spanFor(i, w, h) {
+    if (i === 0) return 's22';
+    const r = (w || 1) / (h || 1);
+    if (i % 11 === 7) return 's22';
+    if (r < 0.9 && i % 3 === 1) return 's12';
+    if (r > 1.15 && i % 4 === 2) return 's21';
+    return 's11';
+  }
+
+  function order() {
+    // the newest photo that has landed is the cover; your in-flight ones sit right beside it
+    const pending = local.filter(l => l.state !== 'done');
+    const landedLocal = local.filter(l => l.state === 'done');
+    const feedIds = new Set(feed.map(f => f.id));
+    const landed = [];
+    landedLocal.slice().sort((a, b) => b.landedAt - a.landedAt).forEach(l => { if (!l.id || !feedIds.has(l.id)) landed.push(l); });
+    feed.forEach(f => {
+      const mineLocal = landedLocal.find(l => l.id === f.id);
+      landed.push(mineLocal || f);
+    });
+    // keep the freshest landing on top even after the server catches up
+    const fresh = landedLocal.slice().sort((a, b) => b.landedAt - a.landedAt)[0];
+    if (fresh && Date.now() - fresh.landedAt < 15000) {
+      const i = landed.indexOf(fresh);
+      if (i > 0) { landed.splice(i, 1); landed.unshift(fresh); }
+    }
+    return landed.length ? [landed[0], ...pending, ...landed.slice(1)] : [...pending];
+  }
+
+  function nodeFor(item) {
+    let li = nodes.get(item.key);
+    if (li) return li;
+    li = document.createElement('li');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.onerror = () => { img.remove(); li.classList.add('noimg'); if (!li.querySelector('.tag')) li.append(tagEl('Photo')); };
+    img.src = item.src;
+    li.append(img);
+    nodes.set(item.key, li);
+    return li;
+  }
+  function tagEl(text) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = text; return t; }
+
+  function colsNow() { return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cols'), 10) || 3; }
+  // spans for the whole list: big tiles up top, plain ones at the tail, last tile stretched to close the row
+  function layout(list) {
+    const cols = colsNow();
+    const spans = list.map((item, i) => (i > 0 && i >= list.length - cols * 2) ? 's11' : spanFor(i, item.w, item.h));
+    const area = { s22: 4, s12: 2, s21: 2, s11: 1 };
+    const used = spans.reduce((a, c) => a + area[c], 0);
+    const r = used % cols;
+    const stretch = (r && list.length > 1 && spans[spans.length - 1] === 's11') ? cols - r + 1 : 1;
+    return { spans, stretch };
+  }
+
+  function render() {
+    const list = order();
+    const { spans, stretch } = layout(list);
+    const dump = $('dump');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const before = new Map();
+    if (!reduce) nodes.forEach((li, k) => { if (li.isConnected) before.set(k, li.getBoundingClientRect()); });
+
+    if (!list.length) { renderEmpty(); return; }
+    dump.querySelectorAll('.ghost').forEach(g => g.remove());
+
+    const keep = new Set();
+    list.forEach((item, i) => {
+      const li = nodeFor(item);
+      keep.add(item.key);
+      const mine = item.local || myIds.has(item.id);
+      li.style.gridColumn = (i === list.length - 1 && stretch > 1) ? 'span ' + stretch : '';
+      li.className = [spans[i], mine ? 'mine' : '', item.state === 'sending' || item.state === 'queued' ? 'sending' : '', item.state === 'failed' ? 'failed' : '', li.classList.contains('noimg') ? 'noimg' : ''].filter(Boolean).join(' ');
+      li.querySelectorAll('.tag, button.retry').forEach(n => n.remove());
+      if (li.classList.contains('noimg') && item.state !== 'failed') li.append(tagEl('Photo'));
+      if (item.state === 'queued' || item.state === 'sending') li.append(tagEl(item.state === 'queued' ? 'Waiting' : 'Sending'));
+      if (item.state === 'failed') {
+        li.append(tagEl(item.reason || "Didn't send. Tap to retry"));
+        if (!item.reason) {
+          const b = document.createElement('button');
+          b.className = 'retry'; b.type = 'button';
+          b.setAttribute('aria-label', "Retry sending this photo");
+          b.onclick = () => { item.state = 'queued'; render(); pump(); };
+          li.append(b);
+        }
+      }
+      if (dump.children[i] !== li) dump.insertBefore(li, dump.children[i] || null);
+    });
+    nodes.forEach((li, k) => { if (!keep.has(k)) { li.remove(); nodes.delete(k); } });
+
+    if (!reduce) {
+      nodes.forEach((li, k) => {
+        const a = before.get(k); if (!a) return;
+        const b = li.getBoundingClientRect();
+        const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
+        if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(sx - 1) < .01) return;
+        li.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+      });
+    }
+  }
+
+  function renderEmpty() {
+    const dump = $('dump');
+    if (dump.querySelector('.ghost')) return;
+    dump.textContent = '';
+    ['s22 first', 's11', 's12', 's11', 's21', 's11', 's11'].forEach((c, i) => {
+      const li = document.createElement('li');
+      li.className = 'ghost ' + c;
+      li.setAttribute('aria-hidden', i ? 'true' : 'false');
+      if (i === 0) li.textContent = connected ? 'nothing in the dump yet. you could be first.' : 'not connected yet. add your apps script url to index.html.';
+      dump.append(li);
+    });
+  }
+
+  // ---------- live feed ----------
+  async function refresh() {
+    if (DEMO) { showTally(); return; }
+    if (!connected) return;
+    try {
+      const have = feed.filter(f => f.src).map(f => f.id).join(',');
+      const r = await fetch(cfg.scriptUrl + (have ? '?known=' + encodeURIComponent(have) : ''), { cache: 'no-store' });
+      const d = await r.json();
+      if (!d.ok) return;
+      const old = new Map(feed.map(f => [f.id, f]));
+      feed = (d.feed || []).map(f => ({ key: 'f:' + f.id, id: f.id, w: f.w, h: f.h, src: f.src || (old.get(f.id) || {}).src })).filter(f => f.src);
+      count = d.count; people = d.people;
+      showTally();
+      if (d.accepting === false) closed();
+      render();
+    } catch {}
+  }
+
+  function closed() {
+    $('add').disabled = true;
+    setStatus('Uploads are closed for this one. Thanks for coming.');
+  }
+
+  // ---------- picking & sending ----------
+  $('add').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (!files.length) return;
+    if (!connected) return setStatus('This page isn\u2019t connected to a folder yet.', true);
+    let dupes = 0;
+    files.forEach(file => {
+      if (sentKeys.has(keyOf(file))) { dupes++; return; }
+      local.push({ key: 'l:' + (++uid), local: true, file, src: URL.createObjectURL(file), state: 'queued', w: 1, h: 1 });
+    });
+    if (dupes) flashDupes = dupes;
+    render();
+    pump();
+  });
+  let flashDupes = 0;
+
+  const CONCURRENCY = 2;
+  let active = 0, wakeLock = null;
+
+  function pump() {
+    hold(true);
+    while (active < CONCURRENCY) {
+      const next = local.find(i => i.state === 'queued');
+      if (!next) break;
+      active++;
+      send(next).finally(() => { active--; pump(); });
+    }
+    status();
+  }
+
+  async function send(item) {
+    item.state = 'sending'; render(); status();
+    let thumb = null;
+    try { thumb = await makeThumb(item.file); item.w = thumb.w; item.h = thumb.h; } catch {}
+    for (let t = 1; t <= 3; t++) {
+      try {
+        const res = await upload(item.file, thumb);
+        if (res.ok) {
+          sentKeys.add(keyOf(item.file)); store.set('pd-sent', [...sentKeys].slice(-500));
+          if (res.id) { item.id = res.id; myIds.add(res.id); store.set('pd-mine', [...myIds].slice(-200)); }
+          item.state = 'done'; item.landedAt = Date.now();
+          if (typeof res.count === 'number') { count = res.count; people = res.people; showTally(); }
+          render(); status();
+          return;
+        }
+        if (res.error === 'closed') { closed(); break; }
+        if (res.error === 'too_large') { item.state = 'failed'; item.reason = 'Too big to send'; render(); status(); return; }
+        if (res.error === 'not_image') { item.state = 'failed'; item.reason = 'Not a photo'; render(); status(); return; }
+      } catch {}
+      await new Promise(r => setTimeout(r, 1500 * t));
+    }
+    item.state = 'failed'; render(); status();
+  }
+
+  // small preview for the live dump, made on the phone
+  async function makeThumb(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 360 / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    bmp.close && bmp.close();
+    const data = c.toDataURL('image/jpeg', 0.72).split(',')[1];
+    return { data, w, h };
+  }
+
+  function readBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(',')[1] || '');
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function upload(file, thumb) {
+    if (DEMO) {
+      await new Promise(r => setTimeout(r, 1200 + Math.random() * 1800));
+      return { ok: true, id: 'demo' + (++uid), count: ++count, people: Math.max(people, 12) };
+    }
+    const r = await fetch(cfg.scriptUrl, {
+      method: 'POST',
+      // text/plain keeps this a "simple" request, which Apps Script accepts cross-origin
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        name: nameInput.value.trim(),
+        filename: file.name,
+        mimeType: file.type || 'image/jpeg',
+        lastModified: file.lastModified ? new Date(file.lastModified).toISOString() : null,
+        device,
+        data: await readBase64(file),
+        thumb: thumb ? thumb.data : null, tw: thumb ? thumb.w : null, th: thumb ? thumb.h : null
+      })
+    });
+    return r.json();
+  }
+
+  function status() {
+    const pending = local.filter(i => i.state === 'queued' || i.state === 'sending').length;
+    const done = local.filter(i => i.state === 'done').length;
+    const failed = local.filter(i => i.state === 'failed').length;
+    const batch = pending + done + failed;
+    if (pending) {
+      $('addLabel').textContent = 'Add more';
+      return setStatus('Sending ' + (done + failed + 1) + ' of ' + batch + '. Keep this page open.');
+    }
+    hold(false);
+    if (!batch) {
+      if (flashDupes) setStatus((flashDupes === 1 ? 'That one is' : 'Those are') + ' already in the dump.');
+      flashDupes = 0;
+      return;
+    }
+    $('addLabel').textContent = 'Add more';
+    if (failed) return setStatus(failed + (failed === 1 ? ' photo' : ' photos') + " didn't send. Tap " + (failed === 1 ? 'it' : 'them') + ' to retry.', true);
+    let msg = done + (done === 1 ? ' photo' : ' photos') + ' in the dump. Thank you!';
+    if (flashDupes) msg += ' ' + flashDupes + ' ' + (flashDupes === 1 ? 'was' : 'were') + ' already in.';
+    flashDupes = 0;
+    setStatus(msg);
+  }
+  function setStatus(text, bad) { const s = $('status'); s.className = 'status' + (bad ? ' bad' : ''); s.textContent = text; }
+
+  async function hold(on) {
+    try {
+      if (on && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+      if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch {}
+  }
+  window.addEventListener('beforeunload', e => {
+    if (local.some(i => i.state === 'queued' || i.state === 'sending')) { e.preventDefault(); e.returnValue = ''; }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      refresh();
+      if (local.some(i => i.state === 'sending')) { wakeLock = null; hold(true); }
+    }
+  });
+
+  // ---------- demo: made-up night photos ----------
+  function demoFeed() {
+    $('demoNote').hidden = false;
+    // out-of-focus night shots: a dark room, string-light bokeh, one flash-lit subject
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const rooms = [[250, 30, 9], [20, 35, 8], [280, 25, 7], [200, 30, 8], [10, 45, 10], [330, 25, 8]];
+    const lights = [42, 38, 30, 48, 200, 320];
+    const out = [];
+    for (let i = 0; i < 17; i++) {
+      const portrait = i % 3 !== 2;
+      const w = portrait ? 270 : 360, h = portrait ? 360 : 270;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      const [hue, sat, lit] = rooms[i % rooms.length];
+      g.fillStyle = `hsl(${hue} ${sat}% ${lit}%)`; g.fillRect(0, 0, w, h);
+      const lh = lights[(i * 5) % lights.length];
+      const n = 10 + Math.floor(rnd() * 16);
+      for (let k = 0; k < n; k++) {
+        const x = rnd() * w, y = rnd() * h * .6, r = 6 + rnd() * 22;
+        const bg = g.createRadialGradient(x, y, r * .2, x, y, r);
+        bg.addColorStop(0, `hsla(${lh + rnd() * 20} 95% 72% / ${.35 + rnd() * .4})`);
+        bg.addColorStop(.8, `hsla(${lh} 90% 60% / .18)`);
+        bg.addColorStop(1, 'hsla(0 0% 0% / 0)');
+        g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      }
+      const people = 1 + (i % 3);
+      for (let k = 0; k < people; k++) {
+        const x = w * (people === 1 ? .5 : .28 + .44 * k / (people - 1)), y = h * (.62 + rnd() * .08), r = Math.min(w, h) * (.34 - people * .03);
+        const fg = g.createRadialGradient(x - r * .15, y - r * .3, r * .05, x, y, r * 1.3);
+        fg.addColorStop(0, 'hsla(28 70% 82% / .95)');
+        fg.addColorStop(.35, 'hsla(20 55% 58% / .75)');
+        fg.addColorStop(.75, 'hsla(12 40% 22% / .35)');
+        fg.addColorStop(1, 'hsla(0 0% 0% / 0)');
+        g.fillStyle = fg; g.fillRect(0, 0, w, h);
+      }
+      const v = g.createRadialGradient(w / 2, h * .55, Math.min(w, h) * .25, w / 2, h / 2, Math.max(w, h) * .8);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)');
+      g.fillStyle = v; g.fillRect(0, 0, w, h);
+      out.push({ key: 'f:d' + i, id: 'd' + i, w, h, src: c.toDataURL('image/jpeg', .82) });
+    }
+    return out;
+  }
+
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+
+  // ---------- start ----------
+  if (DEMO) { feed = params.has('empty') ? [] : demoFeed(); count = feed.length ? 142 : 0; people = 17; }
+  if (!connected) $('add').disabled = true;
+  showTally();
+  render();
+  refresh();
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 15000);
+})();
+</script>
+</body>
+</html>
