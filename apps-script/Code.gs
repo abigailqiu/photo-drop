@@ -11,7 +11,8 @@
  *   3. Copy the web app URL into scriptUrl in index.html.
  */
 
-const FOLDER_ID = 'https://drive.google.com/drive/folders/1YwcD05SFut9bmPAkbYcduSzrCfzCuHbm?usp=sharing';
+// Just the ID part of the folder URL, not the whole link.
+const FOLDER_ID = '1YwcD05SFut9bmPAkbYcduSzrCfzCuHbm';
 
 // Reject anything bigger than this (phone photos are usually 2-8 MB).
 const MAX_BYTES = 40 * 1024 * 1024;
